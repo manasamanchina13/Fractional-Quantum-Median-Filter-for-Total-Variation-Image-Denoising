@@ -1,0 +1,14 @@
+
+n1=0
+n2=0
+n1=int(input =5)
+n2=int(input)
+n=n1+n2
+left_hand_side=n1*10+0
+right_hand_side=n2/10+0
+left_hand_side=1+1+1+1+5
+right_hand_side=5+1+1+1+1
+if num==0:
+    print(0)
+else:
+    print(n)

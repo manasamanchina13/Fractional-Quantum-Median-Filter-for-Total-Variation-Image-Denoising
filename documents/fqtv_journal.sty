@@ -1,0 +1,1471 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\graphicspath{{Documents_paper/}{./}}
+\usepackage{textcomp}
+\usepackage[table]{xcolor}
+\usepackage{subcaption}
+\usepackage{dblfloatfix}
+\usepackage{wrapfig}
+\usepackage{placeins}
+\usepackage{multirow}
+\usepackage{float}
+\setlength{\columnsep}{18pt}
+
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+
+\begin{document}
+\title{Fractional Quantum Median Filter For Total Variation Image Denoising}
+\author{
+\IEEEauthorblockN{Manchina Venkatamanasa Sri}
+\IEEEauthorblockA{
+Dept. of Electronics and\\
+Communication Engineering\\
+Aditya University, Surampalem, India\\
+manasamanchina13@gmail.com
+}
+\and
+\IEEEauthorblockN{Malleswarapu Praveen Kumar}
+\IEEEauthorblockA{
+Dept. of Electronics and\\
+Communication Engineering\\
+Aditya University, Surampalem, India\\
+p0887090@gmail.com
+}
+
+\and
+\IEEEauthorblockN{Penke Naga Sai}
+\IEEEauthorblockA{
+Dept. of Electronics and\\
+Communication Engineering\\
+Aditya University, Surampalem, India\\
+penkenagasai@gmail.com
+}
+\and
+\IEEEauthorblockN{Sirugudi Pavani}
+\IEEEauthorblockA{
+Dept. of Electronics and\\
+Communication Engineering\\
+Aditya University, Surampalem, India\\
+pavanisirugudi1@gmail.com
+}
+
+\and
+\IEEEauthorblockN{Gamini Sridevi}
+\IEEEauthorblockA{
+Dept. of Electronics and\\
+Communication Engineering\\
+Aditya University, Surampalem, India\\
+sridevi\_gamini@yahoo.com
+}
+}
+
+\maketitle
+\begin{abstract}\\
+Image denoising is a critical problem in image processing because noise degrades image quality and affects important features such as edges and texture. While various denoising methods have been proposed, TV algorithms remain preferred for their ability to preserve edges, whereas median filters can be used for removing impulse noise. However, traditional TV models may introduce residual noise and over smooth fine image details. To overcome these drawbacks, a Quantum inspired Total Variation (QTV) model with patch-based median filtering and adaptive masking is proposed. Additionally, the Grünwald–Letnikov definition based fractional order version is proposed to improve texture retention and smoothing control, resulting in the formulation of the Fractional Quantum Total Variation (FQTV) approach that considers data fidelity, structure guidance, and edge preserving regularization. In turn, the output images obtained by applying the QTV and FQTV models are encoded using the Novel Enhanced Quantum Representation (NEQR) scheme, where the gray scale pixels are encoded using the computational basis for quantum image encoding. Finally, the effectiveness of the TV, QTV and FQTV models is then evaluated using standard image qualilty measures such as MSE, RMSE, PSNR, SSIM, FOM and Computational time.
+\end{abstract}
+\begin{IEEEkeywords}
+Image denoising, Fract. order derivatives, Novel Enhanced Quantum Image Representation(NEQR), Quantum image processing, Quantum median filter, Total variation model.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\subsection{Digital Image Processing}
+Digital image processing is an essential part of current applications like medical imaging, remote sensing, surveillance systems and multimedia analysis. However, the images captured using sensors or received through communication channels are usually noisy. Noise in images changes the original intensity values of the pixels, making the image less clear and also affects the critical structural information like edges and textures. Specifically, impulse noise like Salt and Pepper noise adds random extreme pixel values, while Gaussian noise is related to the overall intensity distribution. The existence of noise in images not only impacts the visual analysis but also reduces the reliability of image processing. Image denoising is a process of trying to recover the original image by removing noise while trying to retain the structural information. Among the different methods that have been proposed, the Total Variation (TV) model [1] has been popular because of its edge preserving ability. Better optimization algorithms have been proposed to improve the efficiency of the optimization process [2][3] and adaptive TV models have also been proposed to improve the restoration process depending on the noise level [4]. However, the traditional TV models tend to produce staircase effects and also tend to smooth out the fine details. To improve the preservation of structure, fractional diffusion and regularization methods have been investigated [5][8]. The use of fractional derivatives allows more flexibility in modeling smoothness and facilitates better texture preservation than integer order models.
+\subsection{Quantum Image Processing}
+Quantum Image Processing (QIP) has been identified as a promising new area of research [11][12]. Quantum image filtering and denoising methods [15]–[17] aim to apply the principles of quantum computing for better structural modeling. Nevertheless, the implementation of fully quantum algorithms is currently hindered by the limitations of available hardware [23] and there is a need for the development of quantum inspired models that can be simulated in a classical setting. Although the approaches based on TV, Fract. order, and quantum inspiration are beneficial on their own, there is a requirement for a unified framework that can harness the benefits of all these methods while being computationally feasible. Specifically, it is a challenging task to suppress noise effectively under impulse noise while preserving edges and details. To fill this gap, this paper proposes a denoising pipeline that combines classical Total Variation, Quantum inspired Total Variation (QTV), and Fract. order denoising. First, salt and pepper noise is added to the input image to evaluate the robustness of the denoising method. The masking technique is used in TV domain to detect the noisy pixels, and TV classical denoising is conducted via updating the neighborhoods by median filtering for noise reduction and edge preservation. The approach is then extended to a Quantum-inspired Total Variation (QTV) model for improved structural consistency. A Grünwald Letnikov fractional derivative with a shifting gradient mechanism is incorporated into QTV, where the required coefficients are computed, forming the Fractional Quantum Total Variation (FQTV) model to enhance texture and gradient preservation. The denoised image is further processed using a 4×4 patch based approach and represented using the Novel Enhanced Quantum Representation (NEQR) model. Finally, performance is evaluated using MSE, RMSE, PSNR, SSIM, and Pratt’s Figure of Merit, along with edge and histogram analysis.
+\subsection{Fract. order Derivatives}
+Fractional derivatives are an extension of classical integer order differentiation, and they introduce the flexibility of order. This increases the effectiveness of image smoothness and structural continuity [5][9]. Classical noise removal techniques, using integer order derivatives, are based on local intensity variations[1]. Although successful in removing noise, they tend to be overly aggressive and result in the loss of fine details and soft edges [1][4]. Fractional derivatives go beyond that. They use a larger neighborhood, which is effective in retaining fine details while removing noise [5][8]. Among the main definitions, Riemann Liouville, Caputo, and Grünwald Letnikov, the Grünwald Letnikov (GL) form fits digital images best. Riemann Liouville and Caputo are rooted in continuous analysis and depend on strict boundary or initial conditions. That makes them less suited to pixel based data. The GL definition relies on a finite difference formula, so it works directly with discrete pixel values. There is no need for conversion to a continuous model, which keeps the method efficient and stable. The Fract. order also gives precise control over smoothing strength [9]. This suppresses the staircase effect typical of traditional TV models, in which smooth areas are represented as blocky when a strong regularization is applied [1]. Together with the Quantum Total Variation framework [15][17], the GL derivative becomes the Fractional Quantum Total Variation, or FQTV. The result is better noise removal without sacrificing structural continuity, soft edges, or fine textures.
+\section{Related Work}
+Image denoising is a basic problem in digital image processing, which tries to remove noise and preserve the essential structural information like edges and textures. Among the variational models, the Total Variation (TV) model proposed by Rudin, Osher, and Fatemi [1] has been largely used owing to its excellent edge preserving effect. To accelerate the computation and improve convergence, Chambolle and Pock suggested a primal dual optimization method [2] while Chan, and Yuan proposed an ADMM based constrained TV model [3]. Although these models improve optimization efficiency, the traditional TV models may produce staircase effects and fail to remove fine textures. To overcome these disadvantages, fractional diffusion models were taken into consideration. A fractional diffusion based image denoising method with improved texture preservation capabilities over integer order models was proposed by Gamini et al. [5]. Sridevi and Srinivas Kumar [6][7] generalized fractional models to anisotropic and nonlinear diffusion models for improved reconstruction quality. Although these methods have advantages in preserving edges and fine details, they add complexity to computations due to iterative numerical solutions. With the progress in Quantum Image Processing, Wang et al. [11][12] analyzed quantum image representation models like FRQI and NEQR, in which NEQR allows direct representation of pixel intensity values into computational basis states. Mastriani [15] proposed Quantum Boolean denoising, and Li et al. [16], subsequently improved by Jiang et al. [17], proposed quantum median filters for impulse noise removal. Nevertheless, as described in Bharti et al. [23], the implementation of quantum denoising is still limited by NISQ hardware constraints. Though TV based models retain edges, fractional methods improve texture connectivity and quantum median filtering increases resistance to impulse noise, these methods are normally investigated separately. Few studies combine TV regularization, fractional improvement, and quantum compatible NEQR representation under one framework, hence there is need to develop a Fractional Quantum Total Variation model.
+\section{Proposed Methodology}
+The proposed methodology technique consists of anisotropic TV denoising along with the masking technique and median filter. The approach is further extended to a Quantum-inspired Total Variation (QTV) model, where adaptive masking and patch-based filtering improve structural consistency and noise suppression. To improve the removal of noise and minimize smoothing effects, a fractional-order regularization term defined by the Grünwald–Letnikov derivative, incorporating shifted-gradient computation and coefficient calculation, is introduced into the QTV model, and the Fractional Quantum Total Variation (FQTV) model is obtained. The denoised image is then processed with a patch-based 2×2 approach and represented using the Novel Enhanced Quantum Representation (NEQR) model for quantum image representation. The performance of the proposed system is assessed using the RMSE, PSNR, SSIM, and Pratt’s Figure of Merit (FOM) measures, along with edge and histogram analysis.
+\begin{figure*}[t]
+\centering
+\makebox[\textwidth][c]{%
+\includegraphics[width=\textwidth,height=0.46\textheight,keepaspectratio]{updated_block.pdf}}
+\caption{Proposed Fractional Quantum Median Filter Total Variation Denoising model}
+\label{fig:block}
+\end{figure*}
+
+\subsection{Input Preprocessing Image}
+
+The proposed methodology starts with a grayscale input image, which is represented as
+\(f(x,y)\), where \((x,y)\) denotes the spatial coordinates of the pixels. The image is
+assumed to be of size \(M \times N\) with intensity values ranging over a finite interval.
+In order to maintain consistency in the processing and to avoid instability in the computation, the image is normalized before any other operation is performed. Normalization of the image ensures that all the pixels are treated equally during the denoising process.
+
+The normalized image \(f_n(x,y)\) is obtained as
+\begin{equation}
+f_n(x,y) = \frac{f(x,y)}{\max(f)}
+\label{eq:normalization}
+\end{equation}
+
+where \(\max(f)\) is the maximum intensity value of the image. This normalized image is then used as the input to the subsequent noise modeling and denoising stages.
+
+
+\subsection{Noise Addition}
+
+To test the robustness of the proposed framework, salt and pepper noise,
+which represents impulse noise, is added to the normalized image. This noise
+model randomly selects pixel locations and replaces their intensity values with extreme values, usually 0 or 255.
+Let the noisy image be denoted by \(g(x,y)\). The salt and pepper noise model is defined as
+\begin{equation}
+\label{eq:spn}
+g(x,y) =
+\begin{cases}
+0,         & \text{with probability } \dfrac{p}{2},\\[4pt]
+255,       & \text{with probability } \dfrac{p}{2},\\[4pt]
+f_n(x,y),  & \text{with probability } 1 - p,
+\end{cases}
+\end{equation}
+where \(p\) represents the noise density and indicates the proportion of
+corrupted pixels in the image. A larger value of \(p\) corresponds to stronger impulse degradation. The resulting noisy image \(g(x,y)\) serves as the input to the subsequent denoising process.
+
+
+\subsection{Neighborhood Preparation}
+
+In this step, each pixel is examined together with its neighbors to capture
+the local information of the image. For a pixel located at position \((x,y)\), the NP block retrieves the center pixel value and its four directional
+neighbors: left, right, up, and down. These four values help characterize
+edges, noise patterns and intensity variations in the local neighborhood.
+This local set of values forms the basis for computing the gradient and the
+corresponding P-value.
+For a pixel \( g_{i,j} \), the neighborhood is defined as
+\begin{equation}
+\mathcal{N}_{i,j} = \{ g_{i-1,j}, g_{i+1,j}, g_{i,j}, g_{i,j-1}, g_{i,j+1} \}
+\end{equation}
+
+\subsection{Gradient Computation}
+At this stage, the intensity changes in the image are investigated by calculating the gradients both horizontally and vertically. Gradients are used in edge and noise detection, as well as P-value calculation for pixels’ reconstruction. These gradients can be calculated as:
+\begin{equation}
+D_x = g_{i,j} - g_{i-1,j}, \quad
+D_y = g_{i,j} - g_{i,j-1}
+\end{equation}
+\subsection{Prediction (P-Value) Generation}
+
+Once the gradients are calculated, the algorithm produces five prediction
+values, referred to as P-values. These values correspond to different
+directional predictions of what the pixel should ideally be when the noise is suppressed, since the TV model requires multiple directional predictions to select a smooth, edge preserving pixel update. To control the amount of
+smoothing during the noise removal process, a set of prediction values (P-values) are computed for each pixel based on the noisy intensity and the
+regularization parameter \(\lambda\).
+For a pixel located at \((i,j)\), the prediction set is defined as
+\begin{equation}
+\label{eq:penalty_set}
+P = \left\{ g_{i,j} + \frac{2}{\lambda},\;
+            g_{i,j} + \frac{1}{\lambda},\;
+            g_{i,j},\;
+            g_{i,j} - \frac{1}{\lambda},\;
+            g_{i,j} - \frac{2}{\lambda} \right\}
+\end{equation}
+
+\subsection{Sorting and Median Filter}
+
+After computing the neighborhood values and the directional P-values, all
+elements are combined into a single set to determine the updated pixel
+intensity. The neighborhood of pixel \((i,j)\) consists of its five adjacent
+pixels and is defined as
+\begin{equation}
+\label{eq:neigh}
+\mathcal{N}_{i,j} = \{ g_{i-1,j},\, g_{i+1,j},\, g_{i,j},\, g_{i,j-1},\, g_{i,j+1} \}
+\end{equation}
+
+The directional prediction set is given by
+\begin{equation}
+\label{eq:Pset}
+P = \{ p_0, p_1, p_2, p_3, p_4 \}
+\end{equation}
+where
+\begin{equation}
+\label{eq:Pvalues}
+\begin{aligned}
+p_0 &= g_{i,j},        \\
+p_1 &= g_{i,j} + D_x,  \\
+p_2 &= g_{i,j} - D_x,  \\
+p_3 &= g_{i,j} + D_y,  \\
+p_4 &= g_{i,j} - D_y
+\end{aligned}
+\end{equation}
+
+The complete update set is then formed as
+\begin{equation}
+\label{eq:update_set}
+S = \mathcal{N}_{i,j} \cup P
+\end{equation}
+
+The restored pixel value is obtained using the median operator:
+\begin{equation}
+\label{eq:median_update}
+u_{i,j} = \operatorname{median}(S)
+\end{equation}
+
+\subsection{TV Denoised Image}
+After the pixel update based on the median value, the denosining problem is cast in the Total Variation (TV) framework to remove noise while preserving edges. The traditional TV denoising problem can be written as:
+
+\begin{equation}
+u_{\mathrm{TV}} = \arg\min_{u} \left\{ \frac{1}{2} \| u - g \|_2^2 + \lambda \, TV(u) \right\}
+\end{equation}
+
+where \( u_{\mathrm{TV}}(x,y) \) represents the TV denoised image, \( g(x,y) \) denotes the noisy image, and \( \lambda \) is a regularization parameter that controls the trade off between noise smoothing and edge preservation.
+This masked median based formulation effectively suppresses salt and pepper noise while preserving edges, forming the TV denoised image used for further processing.
+
+\subsection{QTV Denoised Image}
+
+The TV denoised image is further refined using a Quantum-inspired Total Variation (QTV) model based on patch-based median filtering and adaptive masking. A 4×4 neighborhood is used to compute local median and variance, and an adaptive threshold is applied to detect noisy pixels:
+
+\begin{equation}
+\tau = 0.08 + 0.12 \cdot \frac{\sigma^2}{\max(\sigma^2)}
+\end{equation}
+
+where $\sigma^2$ represents the local variance computed over a $4\times4$ patch.
+
+The pixel update rule in the QTV model is given by
+
+\begin{equation}
+u_{i,j}^{(t+1)} =
+\begin{cases}
+\mathrm{median}_{4\times4}(u), & \text{if } (i,j) \in \text{mask} \\
+u_{i,j}^{(t)}, & \text{otherwise}
+\end{cases}
+\end{equation}
+
+where $u_{i,j}^{(t)}$ and $u_{i,j}^{(t+1)}$ denote the pixel values at iteration $t$ and $t+1$, respectively, and the mask identifies noisy pixels detected using adaptive thresholding.
+
+This adaptive masking and patch based update improves structural consistency and enhances noise suppression compared to classical TV.
+
+\subsection{Fractional Grünwald Letnikov Based FQTV denoised image}
+
+To further improve the preservation of texture and structural continuity, a Fract. order regularization is added to the QTV framework. The fractional derivative has a non local smoothing property that preserves finer details more effectively than integer order models.
+In this paper, the Grünwald Letnikov (GL) fractional derivative is employed.
+The fractional difference operator of order \(\alpha\) is defined as
+\begin{equation}
+\label{eq:frac_derivative}
+D^{\alpha} u_{i,j} = \sum_{k=0}^{K} (-1)^k \binom{\alpha}{k}\,u_{i-k,j},
+\end{equation}
+where the generalized binomial coefficient is
+\begin{equation}
+\label{eq:gen_binom}
+\binom{\alpha}{k} = \frac{\Gamma(\alpha+1)}{\Gamma(k+1)\,\Gamma(\alpha-k+1)}.
+\end{equation}
+
+Here,
+\begin{itemize}
+\item \(\alpha\) is the Fract. order \((0<\alpha<1)\)
+\item \(\Gamma(\cdot)\) denotes the Gamma function,
+\item \(K\) represents the truncation length.
+\end{itemize}
+For efficient calculation purposes, the Grünwald–Letnikov coefficients are calculated recursively, not using the direct binomial formula.This reduces computational complexity and improves numerical stability. The coefficients are generated as 
+\begin{equation}
+C_0 = 1, \quad C_k = C_{k-1} \cdot \frac{\alpha - k + 1}{k}
+\end{equation}
+
+where $\alpha$ is the fractional order and $k$ is the coefficient index. The recursive formulation avoids repeated Gamma function evaluation and improves computational efficiency. Further accuracy is achieved using a shifted gradient approach, combining forward and backward Grünwald–Letnikov derivatives. This approach gives rise to the shifted fractional gradient that can be defined as follows:
+\begin{equation}
+\nabla^\alpha u = \frac{1}{2} \left( D^{\alpha}_{\text{forward}} u + D^{\alpha}_{\text{backward}} u \right)
+\end{equation}
+
+where $D^{\alpha}_{\text{forward}}$ and $D^{\alpha}_{\text{backward}}$ represent the forward and backward fractional derivatives, respectively.
+Due to its symmetry, the shifted fractional gradient helps preserve better edge continuity in the processed image.
+The fractional equation integrated with QTV is expressed as
+\begin{equation}
+\label{eq:fqtv_update}
+u^{(t+1)} = u^{(t)}
+           + \lambda\bigl(u_{\mathrm{QTV}} - u^{(t)}\bigr)
+           + \gamma\,\operatorname{div}\!\left(
+                 \frac{\nabla^{\alpha} u^{(t)}}
+                      {\left\lvert \nabla^{\alpha} u^{(t)} \right\rvert}
+             \right)
+\end{equation}
+where
+\begin{itemize}
+\item \(u_{\mathrm{QTV}}\) is the QTV output
+\item \(\gamma\) controls the fractional smoothing strength
+\item \(\nabla^{\alpha}u\) represents the fractional gradient
+\item where div denotes the divergence operator
+\end{itemize}
+
+The resulting output after iterative refinement is referred as the
+Fractional Quantum Total Variation (FQTV) denoised image, which enhances
+edge continuity and fine texture preservation while maintaining effective noise suppression.
+
+\subsection{Patch-Based Processing and NEQR Representation}
+
+After obtaining the QTV and FQTV denoised images, the restored image is further processed using a patch-based approach to enhance local structural consistency. The image is divided into non-overlapping patches of size $4 \times 4$:
+
+\begin{equation}
+P_k \in \mathbb{R}^{4 \times 4}
+\end{equation}
+
+where $P_k$ denotes the $k^{th}$ image patch. This localized processing enables better handling of fine details and reduces computational complexity.
+
+For quantum-compatible image representation, each patch is encoded using the Novel Enhanced Quantum Representation (NEQR) model. The NEQR representation is defined as
+
+\begin{equation}
+|I\rangle = \frac{1}{2^n} \sum_{x=0}^{2^n-1} \sum_{y=0}^{2^n-1} |C(x,y)\rangle \otimes |x\rangle \otimes |y\rangle
+\end{equation}
+
+where $|C(x,y)\rangle$ represents the grayscale intensity value at pixel $(x,y)$, and $|x\rangle$, $|y\rangle$ denote the quantum states corresponding to spatial coordinates.
+
+This patch based NEQR encoding ensures efficient quantum representation of both QTV and FQTV denoised images.
+This representation facilitates integration with quantum circuits and enables efficient simulation of quantum image processing models.
+
+\subsection{performance Evaluation}
+To quantitatively assess the effectiveness of the proposed FQTV model, the restored image is evaluated using standard image quality metrics. These metrics measure noise suppression capability, structural preservation, and edge accuracy. Let \(f(x,y)\) denote the original clean image and \(u(x,y)\)
+represent the denoised image.
+
+\subsubsection{Mean Squared Error (MSE)}
+The Mean Squared Error measures the average squared difference between the
+original and restored images:
+\begin{equation}
+\label{eq:mse}
+\mathrm{MSE} = \frac{1}{MN} \sum_{i=1}^{M} \sum_{j=1}^{N}
+\left( u_{i,j} - f_{i,j} \right)^2.
+\end{equation}
+
+\subsubsection{Root Mean Squared Error (RMSE)}
+The Root Mean Squared Error is defined as
+\begin{equation}
+\label{eq:rmse}
+\mathrm{RMSE} = \sqrt{\mathrm{MSE}}.
+\end{equation}
+
+\subsubsection{Peak Signal to Noise Ratio (PSNR)}
+The PSNR is computed as
+\begin{equation}
+\label{eq:psnr}
+\mathrm{PSNR} = 10 \log_{10} \left( \frac{255^2}{\mathrm{MSE}} \right).
+\end{equation}
+Higher PSNR values indicate better denoising performance.
+
+\subsubsection{Structural Similarity Index (SSIM)}
+The Structural Similarity Index between \(f\) and \(u\) is given by
+\begin{equation}
+\label{eq:ssim}
+\mathrm{SSIM} =
+\frac{(2\mu_f \mu_u + C_1)(2\sigma_{fu} + C_2)}
+     {(\mu_f^2 + \mu_u^2 + C_1)(\sigma_f^2 + \sigma_u^2 + C_2)},
+\end{equation}
+where \(\mu_f\) and \(\mu_u\) are the mean intensities, \(\sigma_f^2\) and
+\(\sigma_u^2\) are the variances, \(\sigma_{fu}\) is the covariance, and
+\(C_1, C_2\) are small stabilization constants. SSIM evaluates structural
+similarity between the original and denoised images.
+
+\subsubsection{Pratt's Figure of Merit (FOM)}
+Pratt's Figure of Merit for edge preservation is defined as
+\begin{equation}
+\label{eq:fom}
+\mathrm{FOM} =
+\frac{1}{\max(N_r, N_d)}
+\sum_{k=1}^{N_r}
+\frac{1}{1 + \alpha d_k^2},
+\end{equation}
+where \(N_r\) is the number of reference edge pixels, \(N_d\) is the number of detected edge pixels, \(d_k\) is the distance between the \(k^{\text{th}}\) detected edge pixel and its nearest reference edge pixel, and \(\alpha\) is 
+scaling constant. FOM evaluates edge preservation performance.
+
+\subsubsection{Computational Time Complexity}
+Computational complexity in image processing depends on image size and the number of iterations, especially in iterative denoising methods. TV and QTV involve only local computations, while the FQTV model introduces additional nonlocal fractional computations, increasing complexity.
+
+The computational complexity of the TV and QTV models is given by
+\begin{equation}
+\mathrm{Complexity}_{\mathrm{TV/QTV}} = O(T \cdot M \cdot N)
+\end{equation}
+
+The computational complexity of the FQTV model is given by
+\begin{equation}
+\mathrm{Complexity}_{\mathrm{FQTV}} = O(T \cdot M \cdot N \cdot K)
+\end{equation}
+
+where:
+\begin{itemize}
+    \item \(M \times N\) denotes the image size,
+    \item \(T\) denotes the number of iterations,
+    \item \(K\) denotes the fractional kernel size.
+\end{itemize}
+
+\clearpage
+\onecolumn
+\section{Simulation Results}
+
+\begin{figure}[H]
+    \centering
+
+    % ---------- Row 1: Girl / Lena ----------
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/girl_file_tv_10.png}
+        \caption{TV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/girl_file_qtv_10.png}
+        \caption{QTV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/girl_file_fqtv_10.png}
+        \caption{ FQTV}
+    \end{subfigure}
+    \vspace{1mm}
+
+    % ---------- Row 2: Man ----------
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/man_file_tv_10.png}
+        \caption{TV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/man_file_qtv_10.png}
+        \caption{QTV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/man_file_fqtv_10.png}
+        \caption{FQTV}
+    \end{subfigure}
+
+
+    \vspace{1mm}
+
+    % ---------- Row 3: Boat ----------
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/boat_tv_10.png}
+        \caption{ TV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/boat_qtv_10.png}
+        \caption{QTV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/boat_fqtv_10.png}
+        \caption{FQTV}
+    \end{subfigure}
+
+    \vspace{1mm}
+
+    % ---------- Row 4: Couple ----------
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/couple_tv_5 (1).png}
+        \caption{ TV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/couple_qtv_5.png}
+        \caption{QTV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/couple_fqtv_5.png}
+        \caption{ FQTV}
+    \end{subfigure}
+
+    \vspace{1mm}
+
+    % ---------- Row 5: Clock ----------
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/clock_tv_5.png}
+        \caption{ TV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/clock_qtv_5.png}
+        \caption{QTV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/clock_fqtv_5.png}
+        \caption{FQTV}
+    \end{subfigure}
+
+    \caption{Denoising results of Lena, Man, Bridge, Couple and Clock Images  with 5\% Salt and Pepper noise.}
+    \label{fig:all_spn5}
+\end{figure}
+
+
+% FOR NOISE DENSITY OF 10
+\begin{figure}[H]
+    \centering
+
+    % ---------- Row 1: Girl / Lena ----------
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/girl_file_tv_10.png}
+        \caption{TV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/girl_file_qtv_10.png}
+        \caption{QTV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/girl_file_fqtv_10.png}
+        \caption{ FQTV}
+    \end{subfigure}
+    \vspace{1mm}
+
+    % ---------- Row 2: Man ----------
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/man_file_tv_10.png}
+        \caption{TV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/man_file_qtv_10.png}
+        \caption{QTV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/man_file_fqtv_10.png}
+        \caption{FQTV}
+    \end{subfigure}
+
+
+    \vspace{1mm}
+
+    % ---------- Row 3: Boat ----------
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/boat_tv_10.png}
+        \caption{ TV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/boat_qtv_10.png}
+        \caption{QTV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/boat_fqtv_10.png}
+        \caption{FQTV}
+    \end{subfigure}
+
+    \vspace{1mm}
+
+    % ---------- Row 4: Couple ----------
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/couple_tv_10.png}
+        \caption{ TV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/couple_qtv_10.png}
+        \caption{QTV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/couple_fqtv_10.png}
+        \caption{ FQTV}
+    \end{subfigure}
+
+    \vspace{1mm}
+
+    % ---------- Row 5: Clock ----------
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/clock_tv_10.png}
+        \caption{ TV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/clock_qtv_10.png}
+        \caption{QTV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/clock_fqtv_10.png}
+        \caption{FQTV}
+    \end{subfigure}
+
+    \caption{Denoising results of Lena, Man, Bridge, Couple and Clock Images  with 10\% Salt and Pepper noise.}
+    \label{fig:all_spn5}
+\end{figure}
+
+% NOISE DENSITY OF 15------
+\begin{figure}[H]
+    \centering
+
+    % ---------- Row 1: Girl / Lena ----------
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/girl_file_tv_15.png}
+        \caption{TV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/girl_file_qtv_15.png}
+        \caption{QTV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/girl_file_fqtv_15.png}
+        \caption{ FQTV}
+    \end{subfigure}
+    \vspace{1mm}
+
+    % ---------- Row 2: Man ----------
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/man_file_tv_15.png}
+        \caption{TV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/man_file_qtv_15.png}
+        \caption{QTV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/man_file_fqtv_15.png}
+        \caption{FQTV}
+    \end{subfigure}
+
+
+    \vspace{1mm}
+
+    % ---------- Row 3: Boat ----------
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/boat_tv_15.png}
+        \caption{ TV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/boat_qtv_15.png}
+        \caption{QTV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/boat_fqtv_15.png}
+        \caption{FQTV}
+    \end{subfigure}
+
+    \vspace{1mm}
+
+    % ---------- Row 4: Couple ----------
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/couple_tv_15.png}
+        \caption{ TV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/couple_qtv_15.png}
+        \caption{QTV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/couple_fqtv_15.png}
+        \caption{ FQTV}
+    \end{subfigure}
+
+    \vspace{1mm}
+
+    % ---------- Row 5: Clock ----------
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/clock_tv_15.png}
+        \caption{ TV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/clock_qtv_15.png}
+        \caption{QTV}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[height=0.15\textheight]{Documents_paper/clock_fqtv_15.png}
+        \caption{FQTV}
+    \end{subfigure}
+
+    \caption{Denoising results of Lena, Man, Bridge, Couple and Clock Images  with 15\% Salt and Pepper noise.}
+    \label{fig:all_spn5}
+\end{figure}
+
+% FOR NOISE DENSITY OF 5-----
+
+% ---------- Row 1--5: Lena, Man, Boat, Couple, Clock ----------
+\begin{figure}[p]
+    \centering
+        % Row 1: Lena
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{lenaPSNR5.jpg}
+        \caption{Fract. order\,vs\,PSNR}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{lenaMSE5.jpeg}
+        \caption{Fract. order\,vs\,MSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{lenaRMSE5.jpg}
+        \caption{Fract. order\,vs\,RMSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{lenaSSIM5.jpg}
+        \caption{Fract. order\,vs\,SSIM}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{lenaFOM5.jpg}
+        \caption{Fract. order\,vs\,FOM}
+    \end{subfigure}
+
+    \vspace{1mm}
+    % Row 2: Man
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{manPSNR5.jpg}
+        \caption{Fract. order\,vs\,PSNR}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{manMSE5.jpg}
+        \caption{Fract. order\,vs\,MSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{manRMSE5.jpg}
+        \caption{Fract. order\,vs\,RMSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{manSSIM5.jpg}
+        \caption{Fract. order\,vs\,SSIM}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{manFOM5.jpg}
+        \caption{Fract. order\,vs\,FOM}
+    \end{subfigure}
+
+    \vspace{1mm}
+    % Row 3: Boat
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{bridgePSNR5.jpg}
+        \caption{Fract. order\,vs\,PSNR}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{bridgeMSE5.jpg}
+        \caption{Fract. order\,vs\,MSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{bridgeRMSE5.jpg}
+        \caption{Fract. order\,vs\,RMSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{bridgeSSIM5.jpg}
+        \caption{Fract. order\,vs\,SSIM}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{bridgeFOM5.jpg}
+        \caption{Fract. order\,vs\,FOM}
+    \end{subfigure}
+
+    \vspace{1mm}
+    % Row 4: Couple
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{couplePSNR5.jpg}
+        \caption{Fract. order\,vs\,PSNR}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{coupleMSE5.jpg}
+        \caption{Fract. order\,vs\,MSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{coupleRMSE5.jpg}
+        \caption{Fract. order\,vs\,RMSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{coupleSSIM5.jpg}
+        \caption{Fract. order\,vs\,SSIM}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{coupleFOM5.jpg}
+        \caption{Fract. order\,vs\,FOM}
+    \end{subfigure}
+
+    \vspace{1mm}
+    % Row 5: Clock
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{clockPSNR5.jpeg}
+        \caption{Fract. order\,vs\,PSNR}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{clockMSE5.jpeg}
+        \caption{Fract. order\,vs\,MSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{clockRMSE5.jpeg}
+        \caption{Fract. order\,vs\,RMSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{clockSSIM5.jpeg}
+        \caption{Fract. order\,vs\,SSIM}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{clockFOM5.jpeg}
+        \caption{Fract. order\,vs\,FOM}
+    \end{subfigure}
+
+    \caption{Graphical analysis of Lena, Man, Bridge, Couple, and Clock images with 5\% Salt and Pepper noise}
+    \label{fig:all_spn10}
+\end{figure}
+
+%FOR NOISE 10
+
+
+\begin{figure}[p]
+    \centering
+        % Row 1: Lena
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{lenaPSNR10.jpeg}
+        \caption{Fract. order\,vs\,PSNR}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{lenaMSE10.jpeg}
+        \caption{Fract. order\,vs\,MSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{lenaRMSE10.jpeg}
+        \caption{Fract. order\,vs\,RMSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{lenaSSIM10.jpeg}
+        \caption{Fract. order\,vs\,SSIM}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{lenaFOM10.jpeg}
+        \caption{Fract. order\,vs\,FOM}
+    \end{subfigure}
+
+    \vspace{1mm}
+    % Row 2: Man
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{psnrMAN10.jpeg}
+        \caption{Fract. order\,vs\,PSNR}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{mseMAN10.jpeg}
+        \caption{Fract. order\,vs\,MSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{rmseMAN10.jpeg}
+        \caption{Fract. order\,vs\,RMSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{ssimMAN10.jpeg}
+        \caption{Fract. order\,vs\,SSIM}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{fomMAN10.jpeg}
+        \caption{Fract. order\,vs\,FOM}
+    \end{subfigure}
+
+    \vspace{1mm}
+    % Row 3: Boat
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{bridgePSNR10.jpg}
+        \caption{Fract. order\,vs\,PSNR}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{bridgeMSE10.jpg}
+        \caption{Fract. order\,vs\,MSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{bridgeRMSE10.jpg}
+        \caption{Fract. order\,vs\,RMSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{bridgeSSIM10.jpg}
+        \caption{Fract. order\,vs\,SSIM}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{bridgeFOM10.jpg}
+        \caption{Fract. order\,vs\,FOM}
+    \end{subfigure}
+
+    \vspace{1mm}
+    % Row 4: Couple
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{psnrCOUPLE10.jpeg}
+        \caption{Fract. order\,vs\,PSNR}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{mseCOUPLE10.jpeg}
+        \caption{Fract. order\,vs\,MSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{rmseCOUPLR10.jpeg}
+        \caption{Fract. order\,vs\,RMSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{ssimCOUPLE10.jpeg}
+        \caption{Fract. order\,vs\,SSIM}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{fomCOUPLE10.jpeg}
+        \caption{Fract. order\,vs\,FOM}
+    \end{subfigure}
+
+    \vspace{1mm}
+    % Row 5: Clock
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{clockPSNR10.jpeg}
+        \caption{Fract. order\,vs\,PSNR}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{clockMSE10.jpeg}
+        \caption{Fract. order\,vs\,MSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{clockRMSE10.jpeg}
+        \caption{Fract. order\,vs\,RMSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{clockSSIM10.jpeg}
+        \caption{Fract. order\,vs\,SSIM}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{clockFOM10.jpeg}
+        \caption{Fract. order\,vs\,FOM}
+    \end{subfigure}
+
+    \caption{Graphical analysis of Lena, Man, Bridge, Couple, and Clock images with 10\% Salt and Pepper noise}
+    \label{fig:all_spn10}
+\end{figure}
+
+% FOR 15% NOISE
+\begin{figure}[p]
+    \centering
+        % Row 1: Lena
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{lenaPSNR15.jpeg}
+        \caption{Fract. order\,vs\,PSNR}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{lenaMSE15.jpeg}
+        \caption{Fract. order\,vs\,MSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{lenaRMSE15.jpeg}
+        \caption{Fract. order\,vs\,RMSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{lenaSSIM15.jpeg}
+        \caption{Fract. order\,vs\,SSIM}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{lenaFOM15.jpeg}
+        \caption{Fract. order\,vs\,FOM}
+    \end{subfigure}
+
+    \vspace{1mm}
+    % Row 2: Man
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{manPSNR15.jpg}
+        \caption{Fract. order\,vs\,PSNR}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{manMSE15.jpg}
+        \caption{Fract. order\,vs\,MSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{manRMSE15.jpg}
+        \caption{Fract. order\,vs\,RMSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{manSSIM15.jpg}
+        \caption{Fract. order\,vs\,SSIM}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{manFOM15.jpg}
+        \caption{Fract. order\,vs\,FOM}
+    \end{subfigure}
+
+    \vspace{1mm}
+    % Row 3: Boat
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{bridgePSNR15.jpg}
+        \caption{Fract. order\,vs\,PSNR}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{bridgeMSE15.jpg}
+        \caption{Fract. order\,vs\,MSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{bridgeRMSE15.jpg}
+        \caption{Fract. order\,vs\,RMSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{bridgeSSIM15.jpg}
+        \caption{Fract. order\,vs\,SSIM}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{bridgeFOM15.jpg}
+        \caption{Fract. order\,vs\,FOM}
+    \end{subfigure}
+
+    \vspace{1mm}
+    % Row 4: Couple
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{couplePSNR15.jpg}
+        \caption{Fract. order\,vs\,PSNR}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{coupleMSE15.jpg}
+        \caption{Fract. order\,vs\,MSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{coupleRMSE15.jpg}
+        \caption{Fract. order\,vs\,RMSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{coupleSSIM15.jpg}
+        \caption{Fract. order\,vs\,SSIM}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{coupleFOM15.jpg}
+        \caption{Fract. order\,vs\,FOM}
+    \end{subfigure}
+
+    \vspace{1mm}
+    % Row 5: Clock
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{clockPSNR15.jpg}
+        \caption{Fract. order\,vs\,PSNR}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{clockMSE15.jpg}
+        \caption{Fract. order\,vs\,MSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{clockRMSE15.jpg}
+        \caption{Fract. order\,vs\,RMSE}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{clockSSIM15.jpg}
+        \caption{Fract. order\,vs\,SSIM}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.19\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{clockFOM15.jpg}
+        \caption{Fract. order\,vs\,FOM}
+    \end{subfigure}
+
+    \caption{Graphical analysis of Lena, Man, Bridge, Couple, and Clock images with 15\% Salt and Pepper noise}
+    \label{fig:all_spn10}
+\end{figure}
+
+\twocolumn
+
+
+\begin{table}[H]
+\centering
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{0.76}
+\scriptsize
+\caption{Performance of Metrics for Clock image with 5\% noise}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{ccc@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c}
+\hline
+\textbf{Noise Density} & \textbf{Model} & \textbf{Fract. Order ($\alpha$)} & \textbf{MSE} & \textbf{RMSE} & \textbf{PSNR} & \textbf{SSIM} & \textbf{FOM} & \textbf{Time (sec)} \\
+\hline
+\multirow[c]{17}{*}{5\%} & TV & -- & 0.0120 & 0.1097 & 19.1955 & 0.4613 & 0.4776 & 0.4750 \\
+ & QTV & -- & 0.0084 & 0.0914 & 20.7816 & \textbf{0.8338} & 0.7075 & 0.2160 \\
+ & \multirow[c]{15}{*}{FQTV} & 0.1 & \textbf{0.0035} & \textbf{0.0595} & \textbf{24.5128} & 0.8116 & 0.7881 & 1.2370 \\
+ &  & 0.2 & 0.0037 & 0.0611 & 24.2828 & 0.7965 & 0.7895 & 1.1610 \\
+ &  & 0.3 & 0.0039 & 0.0624 & 24.0899 & 0.7898 & \textbf{0.7922} & 1.1620 \\
+ &  & 0.4 & 0.0041 & 0.0639 & 23.8833 & 0.7849 & 0.7690 & 1.2210 \\
+ &  & 0.5 & 0.0044 & 0.0660 & 23.6136 & 0.7787 & 0.7465 & 1.3440 \\
+ &  & 0.6 & 0.0046 & 0.0681 & 23.3402 & 0.7725 & 0.7356 & 1.1480 \\
+ &  & 0.7 & 0.0050 & 0.0707 & 23.0133 & 0.7642 & 0.7187 & 1.1470 \\
+ &  & 0.8 & 0.0053 & 0.0730 & 22.7283 & 0.7570 & 0.7278 & 1.1600 \\
+ &  & 0.9 & 0.0057 & 0.0754 & 22.4551 & 0.7507 & 0.7017 & 1.1570 \\
+ &  & 1.0 & 0.0059 & 0.0768 & 22.2934 & 0.7434 & 0.6995 & 1.1590 \\
+ &  & 1.1 & 0.0061 & 0.0781 & 22.1421 & 0.7374 & 0.6876 & 1.1310 \\
+ &  & 1.2 & 0.0062 & 0.0790 & 22.0422 & 0.7322 & 0.6770 & 1.1470 \\
+ &  & 1.3 & 0.0064 & 0.0800 & 21.9381 & 0.7268 & 0.6652 & 1.1510 \\
+ &  & 1.4 & 0.0066 & 0.0810 & 21.8303 & 0.7214 & 0.6566 & \textbf{1.3460} \\
+ &  & 1.5 & 0.0067 & 0.0819 & 21.7376 & 0.7166 & 0.6548 & 1.2250 \\
+\hline
+\end{tabular}%
+}
+\label{tab:lena_5_single}
+\end{table}
+\vspace{6pt}
+\begin{table}[H]
+\centering
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{0.76}
+\scriptsize
+\caption{Performance of Metrics for Man image with 10\% noise}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{ccc@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c}
+\hline
+\textbf{Noise Density} & \textbf{Model} & \textbf{Fract. Order ($\alpha$)} & \textbf{MSE} & \textbf{RMSE} & \textbf{PSNR} & \textbf{SSIM} & \textbf{FOM} & \textbf{Time (sec)} \\
+\hline
+\multirow[c]{17}{*}{10\%} & TV & -- & 0.0220 & 0.1485 & 16.5619 & 0.2623 & 0.5688 & 12.549 \\
+ & QTV & -- & 0.0034 & 0.0583 & 24.6829 & \textbf{0.8520} & \textbf{0.8216} & 4.579 \\
+ & \multirow[c]{15}{*}{FQTV} & 0.1 & 0.0083 & 0.0915 & 20.7676 & 0.6387 & 0.7080 & 30.666 \\
+ &  & 0.2 & \textbf{0.0030} & \textbf{0.0548} & \textbf{25.2094} & 0.6766 & 0.7391 & \textbf{31.807} \\
+ &  & 0.3 & 0.0031 & 0.0557 & 25.0780 & 0.6819 & 0.7173 & 30.757 \\
+ &  & 0.4 & 0.0031 & 0.0560 & 25.0296 & 0.6813 & 0.7014 & 31.159 \\
+ &  & 0.5 & 0.0031 & 0.0564 & 24.9638 & 0.6738 & 0.6893 & 30.329 \\
+ &  & 0.6 & 0.0032 & 0.0573 & 24.8258 & 0.6655 & 0.6807 & 31.199 \\
+ &  & 0.7 & 0.0034 & 0.0583 & 24.6828 & 0.6589 & 0.6741 & 30.891 \\
+ &  & 0.8 & 0.0035 & 0.0593 & 24.5352 & 0.6519 & 0.6659 & 30.434 \\
+ &  & 0.9 & 0.0036 & 0.0604 & 24.3766 & 0.6460 & 0.6548 & 31.092 \\
+ &  & 1.0 & 0.0037 & 0.0612 & 24.2549 & 0.6412 & 0.6511 & 30.478 \\
+ &  & 1.1 & 0.0038 & 0.0619 & 24.1612 & 0.6373 & 0.6480 & 30.433 \\
+ &  & 1.2 & 0.0039 & 0.0626 & 24.0650 & 0.6327 & 0.6431 & 31.040 \\
+ &  & 1.3 & 0.0039 & 0.0631 & 23.9915 & 0.6287 & 0.6418 & 30.539 \\
+ &  & 1.4 & 0.0040 & 0.0635 & 23.9368 & 0.6251 & 0.6351 & 31.708 \\
+ &  & 1.5 & 0.0041 & 0.0641 & 23.8616 & 0.6214 & 0.6365 & 30.409 \\
+\hline
+\end{tabular}%
+}
+\label{tab:couple_10_single}
+\end{table}
+\vspace{6pt}
+\begin{table}[H]
+\centering
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{0.76}
+\scriptsize
+\caption{Performance of Metrics for Couple image with 15\% noise}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{ccc@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c}
+\hline
+\textbf{Noise Density} & \textbf{Model} & \textbf{Fract. Order ($\alpha$)} & \textbf{MSE} & \textbf{RMSE} & \textbf{PSNR} & \textbf{SSIM} & \textbf{FOM} & \textbf{Time (sec)} \\
+\hline
+\multirow[c]{17}{*}{15\%} & TV & -- & 0.0263 & 0.1622 & 15.7995 & 0.2007 & 0.5873 & 2.7900 \\
+ & QTV & -- & 0.0058 & 0.0761 & 22.3683 & \textbf{0.8152} & 0.7517 & 1.4420 \\
+ & \multirow[c]{15}{*}{FQTV} & 0.1 & 0.0061 & 0.0779 & 22.1678 & 0.7092 & \textbf{0.7660} & \textbf{7.0870} \\
+ &  & 0.2 & \textbf{0.0048} & \textbf{0.0695} & \textbf{23.1609} & 0.6763 & 0.7160 & 6.6440 \\
+ &  & 0.3 & 0.0051 & 0.0716 & 22.9075 & 0.6596 & 0.6721 & 5.3190 \\
+ &  & 0.4 & 0.0052 & 0.0723 & 22.8150 & 0.6467 & 0.6479 & 5.6020 \\
+ &  & 0.5 & 0.0054 & 0.0734 & 22.6891 & 0.6341 & 0.6167 & 5.3410 \\
+ &  & 0.6 & 0.0053 & 0.0729 & 22.7446 & 0.6217 & 0.5957 & 5.5880 \\
+ &  & 0.7 & 0.0056 & 0.0751 & 22.4921 & 0.6097 & 0.5777 & 5.2850 \\
+ &  & 0.8 & 0.0060 & 0.0774 & 22.2215 & 0.5978 & 0.5682 & 5.5860 \\
+ &  & 0.9 & 0.0062 & 0.0788 & 22.0727 & 0.5868 & 0.5407 & 5.3260 \\
+ &  & 1.0 & 0.0064 & 0.0802 & 21.9137 & 0.5770 & 0.5364 & 5.5660 \\
+ &  & 1.1 & 0.0063 & 0.0796 & 21.9864 & 0.5688 & 0.5288 & 5.2990 \\
+ &  & 1.2 & 0.0063 & 0.0795 & 21.9874 & 0.5614 & 0.5159 & 5.5330 \\
+ &  & 1.3 & 0.0061 & 0.0782 & 22.1385 & 0.5547 & 0.5065 & 5.2660 \\
+ &  & 1.4 & 0.0062 & 0.0786 & 22.0910 & 0.5480 & 0.4986 & 5.5540 \\
+ &  & 1.5 & 0.0062 & 0.0790 & 22.0423 & 0.5418 & 0.4884 & 5.3210 \\
+\hline
+\end{tabular}%
+}
+\label{tab:man_15_single}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth,height=0.34\textheight,keepaspectratio]{qtv_circuit.png}
+\caption{QTV circuit representation}
+\label{fig:qtv_circuit_img}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth,height=0.34\textheight,keepaspectratio]{fqtv_circuit.png}
+\caption{Proposed FQTV circuit representation}
+\label{fig:fqtv_circuit_img}
+\end{figure}
+
+
+
+
+
+% =============== BOAT 15% =================
+The simulation results confirm the efficiency of the suggested denoising approach in terms of visualization, graphing, and quantization aspects. From Fig. 2, Fig. 3, and Fig. 4 shows the capability of TV, QTV, and FQTV approaches in processing standard pictures with 5\%, 10\%, and 15\% salt and pepper noise. The TV algorithm is characterized by strong oversmoothing and loss of details, while the QTV algorithm shows good edge preservation, but small noise remains. On the other hand, the FQTV algorithm provides better results with respect to noise filtering and edge/texture preservation.Graphical evaluation in Fig. 5, Fig. 6, and Fig. 7 shows the impact of the fractional order ($\alpha$) on the values of PSNR, MSE, RMSE, SSIM, and FOM. From these graphs, it can be seen that PSNR and SSIM increase and then decrease, whereas MSE and RMSE change inversely. Thus, it is evident that there exists a preferable fractional value range where optimal denoising can be obtained. The optimal range is set from 0.5 to 0.9. Further, as seen from the results presented in Table I, Table II, and Table III, the numerical results also show that FQTV performs better than TV and QTV in terms of achieving lower values for MSE and RMSE and higher values for PSNR, SSIM, and FOM regardless of the image and noise used. Nevertheless, the computational time is also higher in case of FQTV, which can be attributed to the presence of additional operations and the iterative nature of the process involved. Moreover, the quantum implementation of the proposed algorithm can be shown with the help of quantum circuits shown in Fig. 8 and Fig. 9. It is clear that the QTV operation has simple quantum operations while the FQTV involves the use of controlled quantum operations.
+
+\section{Conclusions}
+The proposed method has been able to provide an efficient technique to remove noise from images through the application of TV, QTV, and FQTV approaches. Such an approach can deal with the limitations of traditional approaches used for image denoising because of the use of fractional order and quantum computation. Based on the experiment findings, FQTV performed better compared to TV and QTV in noise reduction and preservation of edges and textures. The results of this study confirm the robustness of the denoising scheme, where its effectiveness is proved at different noise levels. Based on the graphical representation, it was discovered that the fractional order plays a significant role in this denoising approach, as the highest level of accuracy was obtained within the range between $\alpha = 0.5$ and $0.9$. Even though this scheme requires more computational power due to the use of fractional calculations, it is justified due to the enhanced image quality. Moreover, the representation of the quantum circuits proves that it is possible to implement the algorithm in the field of quantum computing.
+\begin{thebibliography}{00}
+
+\bibitem{b1}
+L. I. Rudin, S. Osher, and E. Fatemi,
+\emph{Nonlinear total variation based noise removal algorithms},
+Physica D: Nonlinear Phenomena, vol. 60, no. 1--4, pp. 259--268, 1992.
+
+\bibitem{b2}
+A. Chambolle and T. Pock,
+\emph{A first-order primal dual algorithm for convex problems with applications to imaging}, Journal of Mathematical Imaging and Vision, vol. 40, no. 1, pp. 120--145, 2011.
+
+\bibitem{b3}
+R. H. Chan, T. F. Chan, and X. Yuan,
+\emph{Constrained total variation deblurring models and fast algorithms based on alternating direction method of multipliers},
+SIAM Journal on Imaging Sciences, vol. 6, no. 1, pp. 680--697, 2013.
+
+\bibitem{b4}
+C. Wu, W. Liu, and X. Guo,
+\emph{Adaptive total variation model for image denoising based on modified orientation information measure},
+in Proc. 3rd Int. Congr. Image Signal Process. (CISP), Wuhan, China, 2010, pp. 616--620.
+
+\bibitem{b5}
+S. Gamini \emph{et al.},
+\emph{Fractional-order diffusion based image denoising model},
+International Journal of Electrical and Electronics Research, vol. 10, no. 4, pp. 837--842, 2022.
+
+
+\bibitem{b6}
+G. Sridevi and S. S. Kumar, 
+\emph{Homomorphic filtering for the image enhancement based on fractional-order derivative and genetic algorithm}, Alexandria Engineering Journal, vol. 57, no. 4, pp. 2775-2786, 2018.
+
+
+\bibitem{b7}
+G. Sridevi and S. Srinivas Kumar,
+\emph{Image inpainting based on fractional-order nonlinear diffusion for image reconstruction},
+Circuits, Systems, and Signal Processing, vol. 38, pp. 3802--3817, 2019.
+
+\bibitem{b8}
+J. Sun \emph{et al.},
+\emph{An improved image denoising algorithm based on adaptive fractional integral},
+in Proc. 29th Chinese Control and Decision Conf. (CCDC), 2017, pp. 2784--2789.
+
+\bibitem{b9}
+A. Heena, N. Biradar, and N. M. Maroof,
+\emph{Comparative analysis of Fract. order calculus in image processing},
+in Proc. 1st Int. Conf. Advances in Information Technology, 2019, pp. 180--183.
+
+\bibitem{b10}
+V. B. S. Prasath,
+\emph{Quantum noise removal in X-ray images with adaptive total variation regularization},
+Informatica, vol. 27, no. 4, pp. 813--832, 2016.
+
+\bibitem{b11}
+Z. Wang \emph{et al.},
+\emph{Quantum image processing: models, algorithms and applications},
+Archives of Computational Methods in Engineering, 2021.
+
+\bibitem{b12}
+Z. Wang, M. Xu, Y. Zhang \emph{et al.},
+   \emph{Review of quantum image processing},
+Archives of Computational Methods in Engineering, vol. 29, pp. 737--761, 2022.
+
+\bibitem{b13}
+X.-W. Yao \emph{et al.},
+\emph{Quantum image processing and its application to edge detection: theory and experiment},
+Physical Review X, vol. 7, no. 3, 031041, 2017.
+
+\bibitem{b14}
+B. Singh, H. Elaraby, and A. Author,
+\emph{Quantum medical images processing: Foundations and applications},
+IET Quantum Communication, vol. 3, no. 4, pp. 201--213, 2022.
+
+\bibitem{b15}
+M. Mastriani,
+\emph{Quantum Boolean image denoising},
+Quantum Information Processing, vol. 14, no. 5, pp. 1647--1673, 2015.
+
+\bibitem{b16}
+P. Li \emph{et al.},
+\emph{Quantum image median filtering in the spatial domain},
+Quantum Information Processing, vol. 17, art. no. 49, 2018.
+
+\bibitem{b17}
+S. Jiang \emph{et al.},
+\emph{Improved quantum image median filtering in the spatial domain},
+International Journal of Theoretical Physics, vol. 58, pp. 2115--2133, 2019.
+
+\bibitem{b18}
+S. Chakraborty and A. Shaikh,
+\emph{An image denoising technique using quantum wavelet transform and FRQI model},
+in Proc. Int. Conf. Communication and Electronics Systems, 2020.
+
+\bibitem{b19}
+E. K. Elsayed, A. M. Karam, and M. S. Abou Elenain,
+\emph{A fast quantum particle swarm optimization algorithm for image denoising},
+International Journal of Intelligent Engineering and Systems, vol. 13, no. 2, pp. 248--259, 2020.
+
+\bibitem{b20}
+Xiaochang \emph{et al.},
+\emph{Image denoising with hybrid classical--quantum convolutional neural network},
+Optics and Laser Technology, vol. 170, 109152, 2025.
+
+\bibitem{b21}
+P. Philip \emph{et al.},
+\emph{Efficient quantum image classification using single qubit encoding},
+IEEE Transactions on Quantum Engineering, vol. 5, art. no. 3300412, 2024.
+
+\bibitem{b22}
+P. W. Shor,
+\emph{Algorithms for quantum computation: discrete logarithms and factoring},
+in Proc. 35th Annual Symp. Foundations of Computer Science, 1994, pp. 124--134.
+
+\bibitem{b23}
+K. Bharti \emph{et al.},
+\emph{Noisy intermediate scale quantum algorithms},
+Reviews of Modern Physics, vol. 94, no. 1, 015004, 2022.
+
+\bibitem{b24}
+A. B. de Avila, A. Maron, R. Reiser, M. L. Pilla, and A. C. Yamin,
+\emph{GPU aware distributed quantum simulation},
+in Proc. 29th Annual ACM Symp. Applied Computing (SAC), Gyeongju, Korea, 2014, pp. 860--865.
+
+\bibitem{b25}
+S. Muthukumar, P. Pasupathi, S. Deepa, and N. Krishnan,
+\emph{An efficient color image denoising method for Gaussian and impulsive noises with blur removal},
+in Proc. IEEE, 2010.
+
+\bibitem{b26}
+A. R. Al-Shamasneh and R. W. Ibrahim,
+\emph{Image denoising based on quantum calculus of local fractional entropy},
+Symmetry, vol. 15, no. 2, art. no. 396, 2023.
+
+\bibitem{b27}
+B. Singh, S. Majumdar, and S. Indu,
+\emph{A systematic comparative analysis of quantum mechanics-based image processing and denoising algorithms},
+Quantum Studies: Mathematics and Foundations, vol. 11, pp. 427--458, 2024.
+
+\end{thebibliography}
+
+
+
+\vspace{12pt}
+
+\end{document}
